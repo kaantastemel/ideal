@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7">
+<title>İdeal</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { font-size:16px; }
+body {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f2f2f7;
+  color: #1c1c1e;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+:root {
+  --bg: #f2f2f7;
+  --bg2: #e5e5ea;
+  --card: #ffffff;
+  --border: rgba(0,0,0,0.06);
+  --text: #1c1c1e;
+  --text2: #3a3a3c;
+  --muted: #8e8e93;
+  --blue: #007aff;
+  --green: #34c759;
+  --orange: #ff9500;
+  --red: #ff3b30;
+  --purple: #af52de;
+  --teal: #5ac8fa;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.app { display:flex; min-height:100vh; }
+.sidebar {
+  width:260px; background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-right:1px solid var(--border);
+  position:fixed; top:0; left:0; bottom:0;
+  display:flex; flex-direction:column;
+  padding:48px 12px 32px; z-index:100;
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+}
+.main { margin-left:260px; flex:1; }
+.logo-wrap { padding:0 12px 28px; }
+.logo { font-size:30px; font-weight:800; letter-spacing:-0.03em; color:var(--text); }
+.logo span { color:var(--blue); }
+.logo-sub { font-size:11px; color:var(--muted); font-weight:600; margin-top:2px; letter-spacing:0.05em; text-transform:uppercase; }
+.nav-label { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:0.06em; text-transform:uppercase; padding:0 12px; margin:16px 0 4px; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; cursor:pointer; font-size:15px; font-weight:600; color:var(--text2); transition:all .18s; margin-bottom:1px; }
+.nav-item:hover { background:var(--bg); }
+.nav-item.active { background:var(--blue); color:white; }
+.nav-icon { font-size:16px; width:20px; text-align:center; }
+.streak-card { margin-top:auto; background:linear-gradient(135deg,#1c1c1e,#2c2c2e); border-radius:var(--radius); padding:16px 18px; display:flex; align-items:center; gap:12px; }
+.streak-num { font-size:32px; font-weight:800; color:var(--orange); letter-spacing:-0.02em; }
+.streak-title { font-size:13px; font-weight:700; color:white; }
+.streak-sub { font-size:11px; color:rgba(255,255,255,0.4); margin-top:1px; }
+.page { display:none; padding:44px 32px 100px; animation:fadeUp .25s ease; }
+.page.active { display:block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.page-title { font-size:34px; font-weight:800; letter-spacing:-0.02em; }
+.page-sub { font-size:15px; color:var(--muted); font-weight:500; margin-top:4px; }
+.page-header { margin-bottom:28px; }
+.page-header-row { display:flex; justify-content:space-between; align-items:flex-end; }
+.card { background:var(--card); border-radius:var(--radius-lg); padding:20px; margin-bottom:12px; box-shadow:var(--shadow); border:1px solid var(--border); }
+.card-title { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:14px; }
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:12px; }
+.stat-cell { background:var(--card); border-radius:var(--radius-lg); padding:18px; box-shadow:var(--shadow); border:1px solid var(--border); }
+.stat-label { font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+.stat-val { font-size:26px; font-weight:800; letter-spacing:-0.02em; }
+.stat-val.blue{color:var(--blue)} .stat-val.green{color:var(--green)} .stat-val.orange{color:var(--orange)} .stat-val.purple{color:var(--purple)}
+.stat-meta { font-size:12px; color:var(--muted); margin-top:3px; font-weight:500; }
+.prog-wrap { background:var(--bg); border-radius:100px; height:5px; margin-top:10px; overflow:hidden; }
+.prog-bar { height:100%; border-radius:100px; transition:width .6s cubic-bezier(.4,0,.2,1); }
+.prog-bar.blue{background:var(--blue)} .prog-bar.green{background:var(--green)} .prog-bar.orange{background:var(--orange)} .prog-bar.purple{background:var(--purple)}
+.btn { display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border-radius:100px; border:none; cursor:pointer; font-family:'Nunito',sans-serif; font-size:14px; font-weight:700; transition:all .18s; white-space:nowrap; }
+.btn:active{transform:scale(0.97)}
+.btn-blue{background:var(--blue);color:white} .btn-blue:hover{background:#0066dd}
+.btn-ghost{background:var(--bg);color:var(--text2)} .btn-ghost:hover{background:var(--bg2)}
+.btn-danger{background:rgba(255,59,48,0.1);color:var(--red)}
+.btn-sm{padding:7px 14px;font-size:13px} .btn-xs{padding:5px 12px;font-size:12px}
+.field { margin-bottom:14px; }
+.field-label { font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; display:block; }
+.input,.select,textarea { width:100%; background:var(--bg); border:1.5px solid transparent; border-radius:12px; padding:12px 14px; color:var(--text); font-family:'Nunito',sans-serif; font-size:15px; font-weight:500; outline:none; transition:border-color .18s; -webkit-appearance:none; }
+.input:focus,.select:focus,textarea:focus{border-color:var(--blue);background:white}
+textarea{resize:vertical}
+.row { display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--border); }
+.row:last-child{border-bottom:none;padding-bottom:0} .row:first-child{padding-top:0}
+.row-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.row-icon.blue{background:rgba(0,122,255,0.1)} .row-icon.green{background:rgba(52,199,89,0.1)} .row-icon.orange{background:rgba(255,149,0,0.1)} .row-icon.purple{background:rgba(175,82,222,0.1)}
+.row-body{flex:1;min-width:0}
+.row-title{font-size:15px;font-weight:600;color:var(--text)}
+.row-sub{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.check-circle { width:28px; height:28px; border-radius:50%; border:2px solid var(--bg2); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .2s; flex-shrink:0; font-size:13px; color:transparent; }
+.check-circle.done{background:var(--green);border-color:var(--green);color:white}
+.tag { display:inline-flex; padding:3px 10px; border-radius:100px; font-size:12px; font-weight:700; }
+.tag-blue{background:rgba(0,122,255,0.1);color:var(--blue)} .tag-green{background:rgba(52,199,89,0.1);color:var(--green)}
+.tag-orange{background:rgba(255,149,0,0.1);color:var(--orange)} .tag-red{background:rgba(255,59,48,0.1);color:var(--red)}
+.tag-purple{background:rgba(175,82,222,0.1);color:var(--purple)} .tag-gray{background:var(--bg);color:var(--muted)}
+.ai-bubble { background:linear-gradient(135deg,rgba(0,122,255,0.06),rgba(88,86,214,0.06)); border:1.5px solid rgba(0,122,255,0.12); border-radius:var(--radius-lg); padding:16px 18px; margin-bottom:10px; }
+.ai-label{font-size:11px;font-weight:800;color:var(--blue);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px}
+.ai-text{font-size:15px;font-weight:500;color:var(--text2);line-height:1.6}
+.user-bubble { background:var(--blue); border-radius:var(--radius-lg); padding:12px 16px; margin-bottom:10px; text-align:right; font-size:15px; font-weight:500; color:white; margin-left:40px; }
+.chat-messages { max-height:320px; overflow-y:auto; padding-right:2px; }
+.chat-messages::-webkit-scrollbar{width:4px}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--bg2);border-radius:4px}
+.chat-input-row{display:flex;gap:8px;margin-top:12px}
+.cups{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cup { width:34px; height:34px; border-radius:9px; background:var(--bg); border:1.5px solid var(--bg2); display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; transition:all .18s; }
+.cup.filled{background:rgba(90,200,250,0.15);border-color:var(--teal)}
+.ring-wrap{position:relative;width:90px;height:90px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;letter-spacing:-0.02em}
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); z-index:200; align-items:flex-end; justify-content:center; }
+.overlay.open{display:flex}
+.modal { background:var(--card); border-radius:28px 28px 0 0; padding:28px 24px 48px; width:100%; max-width:540px; max-height:88vh; overflow-y:auto; animation:slideUp .3s cubic-bezier(.4,0,.2,1); }
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--bg2);border-radius:100px;margin:0 auto 20px}
+.modal-title{font-size:20px;font-weight:800;letter-spacing:-0.01em;margin-bottom:20px}
+.modal-footer{display:flex;gap:8px;margin-top:20px}
+.notif { position:fixed; top:56px; left:50%; transform:translateX(-50%); background:rgba(28,28,30,0.88); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); color:white; border-radius:100px; padding:12px 20px; z-index:999; display:flex; align-items:center; gap:8px; box-shadow:0 8px 32px rgba(0,0,0,0.2); animation:notifIn .3s cubic-bezier(.4,0,.2,1); white-space:nowrap; }
+@keyframes notifIn{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.carry-banner { background:rgba(255,149,0,0.08); border:1.5px solid rgba(255,149,0,0.2); border-radius:var(--radius); padding:12px 14px; display:flex; gap:10px; align-items:flex-start; margin-top:12px; }
+.goal-row{padding:14px 0;border-bottom:1px solid var(--border)}
+.goal-row:last-child{border-bottom:none;padding-bottom:0} .goal-row:first-child{padding-top:0}
+.goal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.goal-title-t{font-size:15px;font-weight:700;color:var(--text)}
+.todo-row{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.todo-row:last-child{border-bottom:none;padding-bottom:0} .todo-row:first-child{padding-top:0}
+.todo-box{width:22px;height:22px;border-radius:6px;border:2px solid var(--bg2);cursor:pointer;flex-shrink:0;margin-top:1px;transition:all .18s;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent}
+.todo-row.done .todo-box{background:var(--green);border-color:var(--green);color:white}
+.todo-row.done .todo-text-t{text-decoration:line-through;color:var(--muted)}
+.todo-body{flex:1}
+.todo-text-t{font-size:15px;font-weight:600;color:var(--text)}
+.todo-meta-t{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.weight-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.weight-row:last-child{border-bottom:none}
+.weight-val-t{font-size:20px;font-weight:800;color:var(--green);letter-spacing:-0.02em}
+.badge-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:100px;font-size:13px;font-weight:700;margin:4px}
+.badge-bronze{background:rgba(205,127,50,0.1);color:#cd7f32}
+.badge-silver{background:rgba(150,150,150,0.1);color:#8a8a8a}
+.badge-gold{background:rgba(255,193,7,0.1);color:#d4a017}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.flex{display:flex} .flex-between{display:flex;justify-content:space-between;align-items:center}
+.flex-center{display:flex;align-items:center}
+.gap-8{gap:8px} .gap-12{gap:12px}
+.mt-8{margin-top:8px} .mt-12{margin-top:12px} .mt-16{margin-top:16px} .mb-12{margin-bottom:12px}
+.w-full{width:100%} .flex-1{flex:1}
+.muted{color:var(--muted);font-size:14px;font-weight:500}
+.section-gap{margin-bottom:28px}
+.chart-wrap{width:100%;height:150px}
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:8px 0 env(safe-area-inset-bottom,8px);justify-content:space-around;z-index:100}
+.mob-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 8px;color:var(--muted);font-size:10px;font-weight:700;transition:color .18s;letter-spacing:0.01em}
+.mob-item.active{color:var(--blue)}
+.mob-icon{font-size:22px}
+.hamburger{display:none;position:fixed;top:16px;left:16px;background:rgba(255,255,255,0.9);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:12px;padding:9px 11px;cursor:pointer;z-index:150;font-size:17px;box-shadow:var(--shadow)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg2);border-radius:5px}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0);box-shadow:0 0 60px rgba(0,0,0,0.15)}
+  .main{margin-left:0}
+  .page{padding:72px 16px 100px}
+  .grid-2,.grid-3{grid-template-columns:1fr 1fr}
+  .hamburger{display:flex}
+  .mobile-nav{display:flex}
+}
+@media(max-width:480px){.grid-3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+
+<nav class="sidebar" id="sidebar">
+  <div class="logo-wrap">
+    <div class="logo">İde<span>al</span></div>
+    <div class="logo-sub">Kişisel Gelişim</div>
+  </div>
+  <div class="nav-label">Menü</div>
+  <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">⊞</span>Dashboard</div>
+  <div class="nav-item" onclick="showPage('beslenme')"><span class="nav-icon">🥗</span>Beslenme</div>
+  <div class="nav-item" onclick="showPage('spor')"><span class="nav-icon">💪</span>Spor</div>
+  <div class="nav-item" onclick="showPage('saglik')"><span class="nav-icon">❤️</span>Sağlık</div>
+  <div class="nav-item" onclick="showPage('aliskanliklar')"><span class="nav-icon">✦</span>Alışkanlıklar</div>
+  <div class="nav-item" onclick="showPage('hedefler')"><span class="nav-icon">◎</span>Hedefler</div>
+  <div class="nav-item" onclick="showPage('asistan')"><span class="nav-icon">✧</span>AI Asistan</div>
+  <div class="streak-card">
+    <div><div class="streak-num" id="sidebar-streak">0</div></div>
+    <div><div class="streak-title">🔥 Günlük Seri</div><div class="streak-sub">Zinciri kırma!</div></div>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div class="page-title" id="greeting">Günaydın 🌤</div>
+    <div class="page-sub" id="today-date"></div>
+  </div>
+  <div class="grid-2">
+    <div class="stat-cell"><div class="stat-label">🥗 Beslenme</div><div class="stat-val green" id="dash-nutrition">--%</div><div class="stat-meta">Bugün plana uyum</div><div class="prog-wrap"><div class="prog-bar green" id="dash-nutrition-bar" style="width:0%"></div></div></div>
+    <div class="stat-cell"><div class="stat-label">💧 Su</div><div class="stat-val blue" id="dash-water">0L</div><div class="stat-meta">Hedef: 3L</div><div class="prog-wrap"><div class="prog-bar blue" id="dash-water-bar" style="width:0%"></div></div></div>
+    <div class="stat-cell"><div class="stat-label">😴 Uyku</div><div class="stat-val purple" id="dash-sleep">-- sa</div><div class="stat-meta">Hedef: 8 saat</div><div class="prog-wrap"><div class="prog-bar purple" id="dash-sleep-bar" style="width:0%"></div></div></div>
+    <div class="stat-cell"><div class="stat-label">⚖️ Kilo</div><div class="stat-val orange" id="dash-weight">-- kg</div><div class="stat-meta">Her Pzt tartıl!</div></div>
+  </div>
+  <div class="card section-gap">
+    <div class="card-title">Alışkanlıklar — Bugün</div>
+    <div id="dash-habits-mini"></div>
+    <button class="btn btn-ghost btn-sm w-full mt-12" onclick="showPage('aliskanliklar')">Tümünü Gör →</button>
+  </div>
+  <div class="grid-2 mb-12">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-title">Mental</div>
+      <div class="ring-wrap" style="margin:0 auto">
+        <svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="36" fill="none" stroke="#f2f2f7" stroke-width="7"/><circle cx="45" cy="45" r="36" fill="none" stroke="var(--purple)" stroke-width="7" stroke-dasharray="226" id="mental-circle" stroke-dashoffset="226" stroke-linecap="round"/></svg>
+        <div class="ring-num" id="mental-score" style="color:var(--purple)">--</div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;margin-top:8px">/ 10</div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-title">Uyum</div>
+      <div class="ring-wrap" style="margin:0 auto">
+        <svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="36" fill="none" stroke="#f2f2f7" stroke-width="7"/><circle cx="45" cy="45" r="36" fill="none" stroke="var(--green)" stroke-width="7" stroke-dasharray="226" id="nutrition-circle" stroke-dashoffset="226" stroke-linecap="round"/></svg>
+        <div class="ring-num" id="nutrition-score" style="color:var(--green)">--%</div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;margin-top:8px">Beslenme</div>
+    </div>
+  </div>
+  <button class="btn btn-ghost btn-sm w-full mb-12" onclick="openScoreModal()">Günü Puanla</button>
+  <div class="card">
+    <div class="card-title">İdeal AI</div>
+    <div class="ai-bubble"><div class="ai-label">İdeal</div><div class="ai-text" id="daily-tip">Yükleniyor...</div></div>
+  </div>
+</div>
+
+<!-- BESLENME -->
+<div class="page" id="page-beslenme">
+  <div class="page-header">
+    <div class="page-header-row">
+      <div><div class="page-title">Beslenme</div><div class="page-sub">Öğün takibi & planlama</div></div>
+      <button class="btn btn-blue btn-sm" onclick="openModal('modal-meal')">+ Öğün</button>
+    </div>
+  </div>
+  <div class="card section-gap">
+    <div class="flex-between mb-12"><div class="card-title" style="margin-bottom:0">Diyet Listesi</div><button class="btn btn-ghost btn-xs" onclick="openModal('modal-diet')">+ Ekle</button></div>
+    <div id="diet-items-list"><div class="muted">Henüz diyet öğesi eklenmedi.</div></div>
+  </div>
+  <div class="card section-gap">
+    <div class="card-title">Bugünkü Öğünler</div>
+    <div id="today-meals"><div class="muted">Henüz öğün girilmedi.</div></div>
+    <div class="divider"></div>
+    <div class="flex-between"><span class="muted" style="font-size:13px">Plana uyum</span><span id="meal-compliance" style="font-size:22px;font-weight:800;color:var(--green)">--%</span></div>
+    <div class="prog-wrap"><div class="prog-bar green" id="meal-compliance-bar" style="width:0%"></div></div>
+  </div>
+  <div class="card section-gap">
+    <div class="card-title">Carry-Over — Akşam → Öğle</div>
+    <div class="muted" style="font-size:13px">Akşam yemeğini fazla pişir, yarın öğleye götür!</div>
+    <div id="carry-banner"></div>
+  </div>
+  <div class="card section-gap">
+    <div class="card-title">Kaçamak Defteri</div>
+    <div id="cheat-log"><div class="muted">Temiz! 🎉</div></div>
+    <div class="flex-center gap-8 mt-12"><input class="input" id="cheat-input" placeholder="Bir şey atladın mı?"><button class="btn btn-ghost" onclick="addCheat()">Ekle</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Alışveriş Listesi</div>
+    <div id="shopping-list"><div class="muted">Liste boş.</div></div>
+    <div class="flex-center gap-8 mt-12"><input class="input" id="shop-input" placeholder="Ürün ekle..."><button class="btn btn-ghost" onclick="addShopItem()">Ekle</button></div>
+  </div>
+</div>
+
+<!-- SPOR -->
+<div class="page" id="page-spor">
+  <div class="page-header">
+    <div class="page-header-row">
+      <div><div class="page-title">Spor</div><div class="page-sub">Program & ilerleme</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="openModal('modal-workout-setup')">⚙️ Ayarla</button>
+    </div>
+  </div>
+  <div class="grid-3 section-gap">
+    <div class="stat-cell"><div class="stat-label">Hedef</div><div style="font-size:13px;font-weight:700;color:var(--blue);margin-top:4px" id="workout-goal-display">--</div></div>
+    <div class="stat-cell"><div class="stat-label">Süre</div><div style="font-size:13px;font-weight:700;color:var(--green);margin-top:4px" id="workout-duration-display">--</div></div>
+    <div class="stat-cell"><div class="stat-label">Saat</div><div style="font-size:13px;font-weight:700;color:var(--orange);margin-top:4px" id="workout-time-display">--</div></div>
+  </div>
+  <div class="card section-gap">
+    <div class="card-title">Bugünkü Program</div>
+    <div id="workout-program"></div>
+    <button class="btn btn-blue w-full mt-12" onclick="openModal('modal-log-exercise')">+ Antrenman Logla</button>
+  </div>
+  <div class="card section-gap"><div class="card-title">Haftalık Aktivite</div><div class="chart-wrap"><canvas id="workout-chart"></canvas></div></div>
+  <div class="card"><div class="card-title">Son Antrenmanlar</div><div id="exercise-log-list"><div class="muted">Henüz antrenman loglanmadı.</div></div></div>
+</div>
+
+<!-- SAĞLIK -->
+<div class="page" id="page-saglik">
+  <div class="page-header"><div class="page-title">Sağlık</div><div class="page-sub">Uyku, su & kilo</div></div>
+  <div class="grid-2 section-gap">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-title">Su Takibi</div>
+      <div class="stat-val blue" id="water-display">0L</div><div class="stat-meta">Hedef 3L</div>
+      <div class="prog-wrap mt-8"><div class="prog-bar blue" id="water-progress" style="width:0%"></div></div>
+      <div class="cups" id="water-cups"></div>
+      <div class="flex-center gap-8 mt-12">
+        <button class="btn btn-ghost btn-sm flex-1" onclick="changeWater(-0.25)">−</button>
+        <button class="btn btn-blue btn-sm flex-1" onclick="changeWater(0.25)">+0.25L</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-title">Uyku Ekle</div>
+      <div class="field"><label class="field-label">Kaç saat?</label><input type="number" class="input" id="sleep-input" placeholder="7.5" step="0.5" min="0" max="24"></div>
+      <div class="field"><label class="field-label">Yatış saati</label><input type="time" class="input" id="sleep-time"></div>
+      <button class="btn btn-blue w-full" onclick="addSleep()">Kaydet</button>
+    </div>
+  </div>
+  <div class="card section-gap"><div class="card-title">Uyku — Son 7 Gün</div><div class="chart-wrap"><canvas id="sleep-chart"></canvas></div></div>
+  <div class="card section-gap">
+    <div class="card-title">Kilo Takibi</div>
+    <div class="flex-center gap-8 mb-12"><input type="number" class="input" id="weight-input" placeholder="kg" step="0.1"><button class="btn btn-blue" onclick="addWeight()">Kaydet</button></div>
+    <div class="chart-wrap"><canvas id="weight-chart"></canvas></div>
+    <div class="divider"></div>
+    <div id="weight-log"><div class="muted">Henüz kilo girilmedi.</div></div>
+  </div>
+  <div class="card"><div class="card-title">Korelasyon Analizi</div><div id="correlation-analysis"><div class="muted">Daha fazla veri girdikçe analizler burada görünecek.</div></div></div>
+</div>
+
+<!-- ALIŞKANLIKLAR -->
+<div class="page" id="page-aliskanliklar">
+  <div class="page-header">
+    <div class="page-header-row">
+      <div><div class="page-title">Alışkanlıklar</div><div class="page-sub">Zinciri kırma!</div></div>
+      <button class="btn btn-blue btn-sm" onclick="openModal('modal-habit')">+ Ekle</button>
+    </div>
+  </div>
+  <div class="card section-gap"><div class="card-title">Bugün</div><div id="habit-list"></div></div>
+  <div class="card section-gap"><div class="card-title">Seriler</div><div class="chart-wrap"><canvas id="habit-chart"></canvas></div></div>
+  <div class="card"><div class="card-title">Rozetler</div><div id="badges-list"><div class="muted">Rozetler kazandıkça burada görünecek 🌟</div></div></div>
+</div>
+
+<!-- HEDEFLER -->
+<div class="page" id="page-hedefler">
+  <div class="page-header"><div class="page-title">Hedefler</div><div class="page-sub">Büyük resim & görevler</div></div>
+  <div class="card section-gap">
+    <div class="flex-between mb-12"><div class="card-title" style="margin-bottom:0">🎯 Hedefler</div><button class="btn btn-blue btn-xs" onclick="openModal('modal-goal')">+ Hedef</button></div>
+    <div id="goals-list"><div class="muted">Henüz hedef eklenmedi.</div></div>
+  </div>
+  <div class="card">
+    <div class="flex-between mb-12"><div class="card-title" style="margin-bottom:0">📋 To-Do</div><button class="btn btn-blue btn-xs" onclick="openModal('modal-todo')">+ Görev</button></div>
+    <div id="todo-list"><div class="muted">Henüz görev eklenmedi.</div></div>
+  </div>
+</div>
+
+<!-- AI ASİSTAN -->
+<div class="page" id="page-asistan">
+  <div class="page-header"><div class="page-title">AI Asistan</div><div class="page-sub">Nazik & destekleyici koçun</div></div>
+  <div class="card section-gap">
+    <div class="card-title">İdeal ile Konuş</div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="ai-bubble"><div class="ai-label">İdeal</div><div class="ai-text">Merhaba! Ben İdeal 🌟 Beslenme, spor, uyku veya hedeflerin hakkında konuşmak ister misin?</div></div>
+    </div>
+    <div class="chat-input-row">
+      <input class="input flex-1" id="chat-input" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-blue" onclick="sendChat()">↑</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Hızlı Sorular</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="quickPrompt('Bugün için motivasyon ver')">☀️ Motivasyon</button>
+      <button class="btn btn-ghost btn-sm" onclick="quickPrompt('Beslenme planımı değerlendir')">🥗 Beslenme</button>
+      <button class="btn btn-ghost btn-sm" onclick="quickPrompt('Yeni alışkanlık öner')">✦ Alışkanlık</button>
+      <button class="btn btn-ghost btn-sm" onclick="quickPrompt('Hedef koymama yardım et')">◎ Hedef</button>
+      <button class="btn btn-ghost btn-sm" onclick="quickPrompt('Spor programımı gözden geçir')">💪 Spor</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<nav class="mobile-nav">
+  <div class="mob-item active" onclick="showPage('dashboard')"><span class="mob-icon">⊞</span>Ana</div>
+  <div class="mob-item" onclick="showPage('beslenme')"><span class="mob-icon">🥗</span>Beslenme</div>
+  <div class="mob-item" onclick="showPage('spor')"><span class="mob-icon">💪</span>Spor</div>
+  <div class="mob-item" onclick="showPage('saglik')"><span class="mob-icon">❤️</span>Sağlık</div>
+  <div class="mob-item" onclick="showPage('aliskanliklar')"><span class="mob-icon">✦</span>Alışkanlık</div>
+  <div class="mob-item" onclick="showPage('hedefler')"><span class="mob-icon">◎</span>Hedefler</div>
+</nav>
+
+<!-- MODALS -->
+<div class="overlay" id="modal-score"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Günü Puanla</div><div class="field"><label class="field-label">Mental Puan (1–10)</label><input type="range" min="1" max="10" value="7" class="w-full" id="mental-input" oninput="document.getElementById('mental-val').textContent=this.value" style="accent-color:var(--purple)"><div style="text-align:center;font-size:40px;font-weight:800;color:var(--purple);margin-top:4px" id="mental-val">7</div></div><div class="field"><label class="field-label">Notlar</label><textarea class="input" rows="3" id="day-note" placeholder="Bugün nasıl geçti?"></textarea></div><div class="modal-footer"><button class="btn btn-ghost flex-1" onclick="closeModal('modal-score')">İptal</button><button class="btn btn-blue flex-1" onclick="saveScore()">Kaydet</button></div></div></div>
+
+<div class="overlay" id="modal-meal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Öğün Ekle</div><div class="field"><label class="field-label">Öğün</label><select class="select" id="meal-type"><option>Kahvaltı</option><option>Öğle Yemeği</option><option>Akşam Yemeği</option><option>Ara Öğün</option></select></div><div class="field"><label class="field-label">Ne Yedin?</label><textarea class="input" rows="3" id="meal-content" placeholder="Izgara tavuk, salata..."></textarea></div><div class="field"><label class="field-label">Plana Uyum</label><select class="select" id="meal-compliance-sel"><option value="100">Tam uyum ✅</option><option value="70">Kısmen 🟡</option><option value="30">Biraz saptım 🟠</option><option value="0">Hiç uymadım ❌</option></select></div><div class="modal-footer"><button class="btn btn-ghost flex-1" onclick="closeModal('modal-meal')">İptal</button><button class="btn btn-blue flex-1" onclick="saveMeal()">Kaydet</button></div></div></div>
+
+<div class="overlay" id="modal-diet"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Diyet Öğesi</div><div class="field"><label class="field-label">Yemek</label><input class="input" id="diet-item-name" placeholder="Izgara tavuk + salata"></div><div class="field"><label class="field-label">Öğün Zamanı</label><select class="select" id="diet-item-time"><option>Kahvaltı</option><option>Öğle</option><option>Akşam</option><option>Ara Öğün</option></select></div><div class="field"><label class="field-label">Notlar</label><input class="input" id="diet-item-note" placeholder="Porsiyon, hazırlama..."></div><div class="modal-footer"><button class="btn btn-ghost flex-1" onclick="closeModal('modal-diet')">İptal</button><button class="btn btn-blue flex-1" onclick="saveDietItem()">Kaydet</button></div></div></div>
+
+<div class="overlay" id="modal-workout-setup"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Spor Programı</div><div class="field"><label class="field-label">Hedef</label><select class="select" id="wg-goal"><option>Kilo Vermek</option><option>Kas Kazanmak</option><option>Form Korumak</option><option>Kondisyon Geliştirmek</option></select></div><div class="field"><label class="field-label">Süre (dk)</label><input type="number" class="input" id="wg-duration" value="45"></div><div class="field"><label class="field-label">Saat</label><input type="time" class="input" id="wg-time" value="07:00"></div><div class="field"><label class="field-label">Haftalık gün</label><select class="select" id="wg-days"><option>3 Gün</option><option>4 Gün</option><option>5 Gün</option></select></div><div class="modal-footer"><button class="btn btn-ghost flex-1" onclick="closeModal('modal-workout-setup')">İptal</button><button class="btn btn-blue flex-1" onclick="saveWorkoutSetup()">Kaydet</button></div></div></div>
+
+<div class="overlay" id="modal-log-exercise"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Antrenman Logla</div><div class="field"><label class="field-label">Hareket</label><input class="input" id="ex-name" placeholder="Bench Press"></div><div class="grid-2"><div class="field"><label class="field-label">Set</label><input type="number" class="input" id="ex-sets" value="3"></div><div class="field"><label class="field-label">Tekrar</label><input type="number" class="input" id="ex-reps" value="12"></div></div><div class="field"><label class="field-label">Ağırlık (kg)</label><input type="number" class="input" id="ex-weight" placeholder="0 = vücut ağırlığı" step="2.5"></div><div class="modal-footer"><button class="btn btn-ghost flex-1" onclick="closeModal('modal-log-exercise')">İptal</button><button class="btn btn-blue flex-1" onclick="saveExercise()">Kaydet</button></div></div></div>
+
+<div class="overlay" id="modal-habit"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Yeni Alışkanlık</div><div class="field"><label class="field-label">Alışkanlık</label><input class="input" id="habit-name-input" placeholder="Günlük tutmak"></div><div class="field"><label class="field-label">Emoji</label><input class="input" id="habit-emoji-input" placeholder="📔" maxlength="2"></div><div class="modal-footer"><button class="btn btn-ghost flex-1" onclick="closeModal('modal-habit')">İptal</button><button class="btn btn-blue flex-1" onclick="saveHabit()">Ekle</button></div></div></div>
+
+<div class="overlay" id="modal-goal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Yeni Hedef</div><div class="field"><label class="field-label">Hedef</label><input class="input" id="goal-title-input" placeholder="Bu ay 3 kilo vermek"></div><div class="field"><label class="field-label">Kategori</label><select class="select" id="goal-cat"><option>💪 Sağlık & Spor</option><option>🥗 Beslenme</option><option>🎨 Kişisel Gelişim</option><option>💼 İş & Kariyer</option><option>🌟 Diğer</option></select></div><div class="field"><label class="field-label">Hedef Tarih</label><input type="date" class="input" id="goal-date"></div><div class="modal-footer"><button class="btn btn-ghost flex-1" onclick="closeModal('modal-goal')">İptal</button><button class="btn btn-blue flex-1" onclick="saveGoal()">Kaydet</button></div></div></div>
+
+<div class="overlay" id="modal-todo"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Yeni Görev</div><div class="field"><label class="field-label">Görev</label><input class="input" id="todo-title-input" placeholder="Pazar Nazo'ya git"></div><div class="field"><label class="field-label">Kategori</label><select class="select" id="todo-cat"><option>📅 Bu Hafta</option><option>🏠 Kişisel</option><option>🛒 Alışveriş</option><option>💼 İş</option><option>🌟 Diğer</option></select></div><div class="field"><label class="field-label">Tarih</label><input type="date" class="input" id="todo-date"></div><div class="modal-footer"><button class="btn btn-ghost flex-1" onclick="closeModal('modal-todo')">İptal</button><button class="btn btn-blue flex-1" onclick="saveTodo()">Kaydet</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const STORE_KEY='ideal_v2';
+let state={habits:[{id:1,name:'Günlük tutmak',emoji:'📔',streak:0,doneToday:false},{id:2,name:'Cilt bakımı',emoji:'✨',streak:0,doneToday:false},{id:3,name:'3L su içmek',emoji:'💧',streak:0,doneToday:false},{id:4,name:'Her Pzt tartılmak',emoji:'⚖️',streak:0,doneToday:false}],meals:[],dietItems:[],cheatLog:[],shoppingList:[],exercises:[],workoutSetup:{goal:'Kilo Vermek',duration:45,time:'07:00',days:'3 Gün'},waterLiters:0,sleepLog:[],weightLog:[],dailyScores:[],goals:[],todos:[],chatHistory:[],lastDate:null,totalStreak:0};
+
+function load(){try{const s=localStorage.getItem(STORE_KEY);if(s)state={...state,...JSON.parse(s)};}catch(e){}}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){}}
+function checkNewDay(){const t=new Date().toDateString();if(state.lastDate!==t){state.habits.forEach(h=>h.doneToday=false);state.waterLiters=0;state.lastDate=t;save();}}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const ids=['dashboard','beslenme','spor','saglik','aliskanliklar','hedefler','asistan'];
+  const i=ids.indexOf(id);
+  document.querySelectorAll('.nav-item').forEach((n,j)=>n.classList.toggle('active',j===i));
+  document.querySelectorAll('.mob-item').forEach((n,j)=>n.classList.toggle('active',j===i));
+  if(window.innerWidth<=768)document.getElementById('sidebar').classList.remove('open');
+  ({dashboard:renderDashboard,beslenme:renderBeslenme,spor:renderSpor,saglik:renderSaglik,aliskanliklar:renderAliskanliklar,hedefler:renderHedefler}[id]||function(){})();
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+document.addEventListener('click',e=>{const sb=document.getElementById('sidebar');if(window.innerWidth<=768&&sb.classList.contains('open')&&!sb.contains(e.target)&&!e.target.closest('.hamburger'))sb.classList.remove('open');});
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openScoreModal(){openModal('modal-score');}
+
+function renderDashboard(){
+  const h=new Date().getHours();
+  document.getElementById('greeting').textContent=h<12?'Günaydın 🌤':h<18?'İyi Günler ☀️':'İyi Akşamlar 🌙';
+  document.getElementById('today-date').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const today=new Date().toDateString(),tm=state.meals.filter(m=>m.date===today);
+  const comp=tm.length>0?Math.round(tm.reduce((a,m)=>a+parseInt(m.compliance||0),0)/tm.length):0;
+  document.getElementById('dash-nutrition').textContent=comp+'%';
+  document.getElementById('dash-nutrition-bar').style.width=comp+'%';
+  const w=state.waterLiters||0;
+  document.getElementById('dash-water').textContent=+(w.toFixed(2))+'L';
+  document.getElementById('dash-water-bar').style.width=Math.min(w/3*100,100)+'%';
+  const ls=state.sleepLog[state.sleepLog.length-1];
+  if(ls){document.getElementById('dash-sleep').textContent=ls.hours+' sa';document.getElementById('dash-sleep-bar').style.width=Math.min(ls.hours/8*100,100)+'%';}
+  const lw=state.weightLog[state.weightLog.length-1];
+  if(lw)document.getElementById('dash-weight').textContent=lw.weight+' kg';
+  document.getElementById('sidebar-streak').textContent=state.totalStreak||0;
+  document.getElementById('dash-habits-mini').innerHTML=state.habits.slice(0,4).map(h=>`<div class="row" onclick="toggleHabitDash(${h.id})" style="cursor:pointer"><div class="check-circle ${h.doneToday?'done':''}">✓</div><div class="row-icon blue">${h.emoji}</div><div class="row-body"><div class="row-title">${h.name}</div>${h.streak>0?`<div class="row-sub">🔥 ${h.streak} gün</div>`:''}</div>${h.doneToday?'<span class="tag tag-green">✓</span>':''}</div>`).join('');
+  const ts=state.dailyScores.find(s=>s.date===today);
+  if(ts){document.getElementById('mental-score').textContent=ts.mental;document.getElementById('nutrition-score').textContent=comp+'%';document.getElementById('mental-circle').style.strokeDashoffset=226-(ts.mental/10)*226;document.getElementById('nutrition-circle').style.strokeDashoffset=226-(comp/100)*226;}
+  const tips=['Bugün küçük bir adım at — en büyük değişimler küçük seçimlerle başlar. 💙','Zincirini korumak için bir alışkanlığını tamamla. 🔥','Sabahın erken saatlerinde 5 dk nefes egzersizi dene. 🌿','Akşam yemeğini fazla pişir, yarın öğleye götür. 🍽️','Mükemmel olmak zorunda değilsin, sadece tutarlı ol. 🌸','Her "hayır" dediğin şey seni hedefe yaklaştırıyor. ⭐'];
+  document.getElementById('daily-tip').textContent=tips[new Date().getDay()%tips.length];
+}
+
+function toggleHabitDash(id){const h=state.habits.find(x=>x.id===id);if(!h)return;h.doneToday=!h.doneToday;if(h.doneToday)h.streak++;else h.streak=Math.max(0,h.streak-1);save();renderDashboard();}
+
+function renderBeslenme(){
+  const dl=document.getElementById('diet-items-list');
+  dl.innerHTML=state.dietItems.length===0?'<div class="muted">Henüz diyet öğesi eklenmedi.</div>':state.dietItems.map((d,i)=>`<div class="row"><span class="tag tag-blue">${d.time}</span><div class="row-body"><div class="row-title">${d.name}</div>${d.note?`<div class="row-sub">${d.note}</div>`:''}</div><button class="btn btn-danger btn-xs" onclick="removeDietItem(${i})">✕</button></div>`).join('');
+  const today=new Date().toDateString(),tm=state.meals.filter(m=>m.date===today);
+  document.getElementById('today-meals').innerHTML=tm.length===0?'<div class="muted">Henüz öğün girilmedi.</div>':tm.map(m=>`<div class="row"><div class="row-icon ${parseInt(m.compliance)>=70?'green':'orange'}">${{Kahvaltı:'🌅','Öğle Yemeği':'☀️','Akşam Yemeği':'🌙','Ara Öğün':'🍎'}[m.type]||'🍽️'}</div><div class="row-body"><div class="row-title">${m.type}</div><div class="row-sub">${m.content}</div></div><span class="tag ${parseInt(m.compliance)>=70?'tag-green':'tag-orange'}">${m.compliance}%</span></div>`).join('');
+  const comp=tm.length>0?Math.round(tm.reduce((a,m)=>a+parseInt(m.compliance||0),0)/tm.length):0;
+  document.getElementById('meal-compliance').textContent=comp+'%';document.getElementById('meal-compliance-bar').style.width=comp+'%';
+  const dinner=tm.find(m=>m.type==='Akşam Yemeği');
+  document.getElementById('carry-banner').innerHTML=dinner?`<div class="carry-banner"><span style="font-size:18px;flex-shrink:0">💡</span><span style="font-size:13px;font-weight:600;color:var(--text2);line-height:1.5">Yarın öğle: <strong>${dinner.content}</strong> — akşamdan biraz fazla pişir!</span></div>`:'';
+  document.getElementById('cheat-log').innerHTML=state.cheatLog.length===0?'<div class="muted">Temiz! 🎉</div>':state.cheatLog.map((c,i)=>`<div class="row"><div class="row-body"><div class="row-title" style="font-size:14px">${c.text}</div></div><button class="btn btn-danger btn-xs" onclick="removeCheat(${i})">✕</button></div>`).join('');
+  document.getElementById('shopping-list').innerHTML=state.shoppingList.length===0?'<div class="muted">Liste boş.</div>':state.shoppingList.map((s,i)=>`<div class="row"><div class="row-body"><div class="row-title" style="${s.done?'text-decoration:line-through;color:var(--muted)':''}">${s.item}</div></div><button class="btn btn-ghost btn-xs" onclick="toggleShop(${i})">${s.done?'↩':'✓'}</button><button class="btn btn-danger btn-xs" onclick="removeShop(${i})">✕</button></div>`).join('');
+}
+
+function saveMeal(){state.meals.push({type:document.getElementById('meal-type').value,content:document.getElementById('meal-content').value,compliance:document.getElementById('meal-compliance-sel').value,date:new Date().toDateString()});save();closeModal('modal-meal');renderBeslenme();renderDashboard();}
+function saveDietItem(){state.dietItems.push({name:document.getElementById('diet-item-name').value,time:document.getElementById('diet-item-time').value,note:document.getElementById('diet-item-note').value});save();closeModal('modal-diet');renderBeslenme();}
+function removeDietItem(i){state.dietItems.splice(i,1);save();renderBeslenme();}
+function addCheat(){const v=document.getElementById('cheat-input').value.trim();if(!v)return;state.cheatLog.push({text:v,date:new Date().toISOString()});document.getElementById('cheat-input').value='';save();renderBeslenme();}
+function removeCheat(i){state.cheatLog.splice(i,1);save();renderBeslenme();}
+function addShopItem(){const v=document.getElementById('shop-input').value.trim();if(!v)return;state.shoppingList.push({item:v,done:false});document.getElementById('shop-input').value='';save();renderBeslenme();}
+function toggleShop(i){state.shoppingList[i].done=!state.shoppingList[i].done;save();renderBeslenme();}
+function removeShop(i){state.shoppingList.splice(i,1);save();renderBeslenme();}
+
+const PROGRAMS={'Kilo Vermek':[{n:'Isınma — Koşu Bandı',s:'1',r:'10 dk'},{n:'Squat (Smith)',s:'4',r:'15'},{n:'Leg Press',s:'3',r:'15'},{n:'Cable Fly',s:'3',r:'15'},{n:'Lat Pulldown',s:'3',r:'15'},{n:'HIIT Koşu',s:'1',r:'15 dk'}],'Kas Kazanmak':[{n:'Bench Press',s:'4',r:'8'},{n:'Incline Dumbbell Press',s:'3',r:'10'},{n:'Cable Row',s:'4',r:'10'},{n:'Lat Pulldown',s:'3',r:'10'},{n:'Shoulder Press',s:'3',r:'10'},{n:'Bicep + Tricep',s:'3',r:'12'}],'Form Korumak':[{n:'Kardiyo',s:'1',r:'8 dk'},{n:'Squat',s:'3',r:'12'},{n:'Chest Press',s:'3',r:'12'},{n:'Cable Row',s:'3',r:'12'},{n:'Lateral Raise',s:'3',r:'12'},{n:'Plank',s:'3',r:'45 sn'}],'Kondisyon Geliştirmek':[{n:'Koşu Bandı',s:'1',r:'20 dk'},{n:'Burpee',s:'4',r:'10'},{n:'Box Jump',s:'3',r:'10'},{n:'Battle Rope',s:'3',r:'30 sn'},{n:'Kettlebell Swing',s:'3',r:'15'},{n:'Germe',s:'1',r:'5 dk'}]};
+
+function renderSpor(){
+  const ws=state.workoutSetup;
+  document.getElementById('workout-goal-display').textContent=ws.goal;
+  document.getElementById('workout-duration-display').textContent=ws.duration+' dk';
+  document.getElementById('workout-time-display').textContent=ws.time;
+  document.getElementById('workout-program').innerHTML=(PROGRAMS[ws.goal]||PROGRAMS['Form Korumak']).map(ex=>`<div class="row"><div class="row-body"><div class="row-title">${ex.n}</div></div><span class="tag tag-blue">${ex.s} set</span><span class="tag tag-green">${ex.r}</span></div>`).join('');
+  document.getElementById('exercise-log-list').innerHTML=state.exercises.length===0?'<div class="muted">Henüz antrenman loglanmadı.</div>':state.exercises.slice(-8).reverse().map(e=>`<div class="row"><div class="row-body"><div class="row-title">${e.name}</div><div class="row-sub">${new Date(e.date).toLocaleDateString('tr-TR',{month:'short',day:'numeric'})}</div></div><span class="tag tag-blue">${e.sets}×${e.reps}</span><span class="tag tag-green">${e.weight||0}kg</span></div>`).join('');
+  drawWorkoutChart();
+}
+function saveWorkoutSetup(){state.workoutSetup={goal:document.getElementById('wg-goal').value,duration:document.getElementById('wg-duration').value,time:document.getElementById('wg-time').value,days:document.getElementById('wg-days').value};save();closeModal('modal-workout-setup');renderSpor();showNotif('💪','Program güncellendi!');}
+function saveExercise(){state.exercises.push({name:document.getElementById('ex-name').value,sets:document.getElementById('ex-sets').value,reps:document.getElementById('ex-reps').value,weight:document.getElementById('ex-weight').value,date:new Date().toISOString()});save();closeModal('modal-log-exercise');renderSpor();}
+
+let wChart=null;
+function drawWorkoutChart(){
+  const ctx=document.getElementById('workout-chart')?.getContext('2d');if(!ctx)return;
+  if(wChart)wChart.destroy();
+  const last7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);last7.push({l:d.toLocaleDateString('tr-TR',{weekday:'short'}),c:state.exercises.filter(e=>new Date(e.date).toDateString()===d.toDateString()).length});}
+  wChart=new Chart(ctx,{type:'bar',data:{labels:last7.map(x=>x.l),datasets:[{data:last7.map(x=>x.c),backgroundColor:'rgba(0,122,255,0.12)',borderColor:'#007aff',borderWidth:2,borderRadius:10,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#8e8e93',font:{family:'Nunito',size:11}}},y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#8e8e93',font:{family:'Nunito',size:11},stepSize:1},min:0}}}});
+}
+
+function renderSaglik(){updateWaterDisplay();renderWeightLog();drawSleepChart();drawWeightChart();renderCorrelation();}
+function changeWater(a){state.waterLiters=Math.max(0,Math.min(5,(state.waterLiters||0)+a));save();updateWaterDisplay();renderDashboard();}
+function setWaterCup(n){state.waterLiters=n*0.25;save();updateWaterDisplay();}
+function updateWaterDisplay(){
+  const w=state.waterLiters||0;
+  document.getElementById('water-display').textContent=+(w.toFixed(2))+'L';
+  document.getElementById('water-progress').style.width=Math.min(w/3*100,100)+'%';
+  const filled=Math.round(w/0.25);
+  document.getElementById('water-cups').innerHTML=Array.from({length:12},(_,i)=>`<div class="cup ${i<filled?'filled':''}" onclick="setWaterCup(${i+1})">💧</div>`).join('');
+}
+function addSleep(){const h=parseFloat(document.getElementById('sleep-input').value);if(!h||h<=0)return;state.sleepLog.push({hours:h,time:document.getElementById('sleep-time').value,date:new Date().toISOString()});save();drawSleepChart();document.getElementById('sleep-input').value='';showNotif('😴',h+' saat kaydedildi');}
+function addWeight(){const w=parseFloat(document.getElementById('weight-input').value);if(!w)return;state.weightLog.push({weight:w,date:new Date().toISOString()});save();renderWeightLog();drawWeightChart();document.getElementById('weight-input').value='';showNotif('⚖️',w+' kg kaydedildi');}
+function renderWeightLog(){document.getElementById('weight-log').innerHTML=state.weightLog.length===0?'<div class="muted">Henüz kilo girilmedi.</div>':state.weightLog.slice(-5).reverse().map(w=>`<div class="weight-row"><span style="font-size:13px;color:var(--muted);font-weight:500">${new Date(w.date).toLocaleDateString('tr-TR',{month:'short',day:'numeric'})}</span><span class="weight-val-t">${w.weight} kg</span></div>`).join('');}
+
+let sChart=null,wgChart=null;
+function drawSleepChart(){
+  const ctx=document.getElementById('sleep-chart')?.getContext('2d');if(!ctx)return;if(sChart)sChart.destroy();
+  const last7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const e=state.sleepLog.filter(s=>new Date(s.date).toDateString()===d.toDateString()).pop();last7.push({l:d.toLocaleDateString('tr-TR',{weekday:'short'}),h:e?.hours||0});}
+  sChart=new Chart(ctx,{type:'line',data:{labels:last7.map(x=>x.l),datasets:[{data:last7.map(x=>x.h),borderColor:'#af52de',backgroundColor:'rgba(175,82,222,0.06)',fill:true,tension:0.4,pointBackgroundColor:'#af52de',pointRadius:4,pointHoverRadius:6,borderWidth:2},{data:Array(7).fill(8),borderColor:'rgba(0,0,0,0.08)',borderDash:[4,4],pointRadius:0,borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#8e8e93',font:{family:'Nunito',size:11}}},y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#8e8e93',font:{family:'Nunito',size:11}},min:0,max:12}}}});
+}
+function drawWeightChart(){
+  const ctx=document.getElementById('weight-chart')?.getContext('2d');if(!ctx)return;if(wgChart)wgChart.destroy();if(state.weightLog.length<2)return;
+  const data=state.weightLog.slice(-10);
+  wgChart=new Chart(ctx,{type:'line',data:{labels:data.map(w=>new Date(w.date).toLocaleDateString('tr-TR',{month:'short',day:'numeric'})),datasets:[{data:data.map(w=>w.weight),borderColor:'#34c759',backgroundColor:'rgba(52,199,89,0.06)',fill:true,tension:0.4,pointBackgroundColor:'#34c759',pointRadius:4,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#8e8e93',font:{family:'Nunito',size:11}}},y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#8e8e93',font:{family:'Nunito',size:11}}}}}});
+}
+function renderCorrelation(){
+  const c=document.getElementById('correlation-analysis');
+  const scored=state.dailyScores.filter(s=>state.sleepLog.find(sl=>new Date(sl.date).toDateString()===s.date));
+  if(scored.length>=3){const low=scored.filter(s=>{const sl=state.sleepLog.find(sl=>new Date(sl.date).toDateString()===s.date);return sl&&sl.hours<7;});if(low.length>0){const avg=(low.reduce((a,s)=>a+s.mental,0)/low.length).toFixed(1);c.innerHTML=`<div style="display:flex;gap:10px;padding:12px;background:var(--bg);border-radius:12px"><span style="font-size:18px">😴</span><span style="font-size:13px;font-weight:500;color:var(--text2);line-height:1.5">Az uyuduğun günlerin ertesi ortalama mental puanın <strong>${avg}/10</strong>. Uyku kaliteni artırmak seni çok daha iyi hissettirebilir!</span></div>`;return;}}
+  c.innerHTML='<div class="muted">Daha fazla veri girdikçe analizler burada görünecek.</div>';
+}
+
+function renderAliskanliklar(){
+  document.getElementById('habit-list').innerHTML=state.habits.map(h=>`<div class="row" onclick="toggleHabit(${h.id})" style="cursor:pointer"><div class="check-circle ${h.doneToday?'done':''}">✓</div><div class="row-icon blue">${h.emoji}</div><div class="row-body"><div class="row-title">${h.name}</div>${h.streak>0?`<div class="row-sub">🔥 ${h.streak} günlük seri</div>`:''}</div>${h.doneToday?'<span class="tag tag-green">Tamam</span>':''}</div>`).join('');
+  drawHabitChart();renderBadges();
+}
+function toggleHabit(id){const h=state.habits.find(x=>x.id===id);if(!h)return;h.doneToday=!h.doneToday;if(h.doneToday){h.streak=(h.streak||0)+1;showNotif('🔥',h.name+' — '+h.streak+' gün!');}else h.streak=Math.max(0,(h.streak||0)-1);save();renderAliskanliklar();renderDashboard();}
+function saveHabit(){const max=state.habits.reduce((a,h)=>Math.max(a,h.id),0);state.habits.push({id:max+1,name:document.getElementById('habit-name-input').value,emoji:document.getElementById('habit-emoji-input').value||'⭐',streak:0,doneToday:false});document.getElementById('habit-name-input').value='';document.getElementById('habit-emoji-input').value='';save();closeModal('modal-habit');renderAliskanliklar();}
+
+let hChart=null;
+function drawHabitChart(){
+  const ctx=document.getElementById('habit-chart')?.getContext('2d');if(!ctx)return;if(hChart)hChart.destroy();
+  hChart=new Chart(ctx,{type:'bar',data:{labels:state.habits.map(h=>h.emoji+' '+h.name.split(' ')[0]),datasets:[{data:state.habits.map(h=>h.streak||0),backgroundColor:['rgba(0,122,255,0.15)','rgba(52,199,89,0.15)','rgba(255,149,0,0.15)','rgba(175,82,222,0.15)'],borderColor:['#007aff','#34c759','#ff9500','#af52de'],borderWidth:2,borderRadius:10,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#8e8e93',font:{family:'Nunito',size:11}}},y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#8e8e93',font:{family:'Nunito',size:11},stepSize:1},min:0}}}});
+}
+function renderBadges(){const b=document.getElementById('badges-list');const all=[];state.habits.forEach(h=>{if(h.streak>=7)all.push(`<span class="badge-pill badge-bronze">${h.emoji} 7 Gün</span>`);if(h.streak>=21)all.push(`<span class="badge-pill badge-silver">${h.emoji} 21 Gün</span>`);if(h.streak>=66)all.push(`<span class="badge-pill badge-gold">${h.emoji} 66 Gün</span>`);});b.innerHTML=all.length>0?all.join(''):'<div class="muted">Rozetler kazandıkça burada görünecek 🌟</div>';}
+
+function renderHedefler(){
+  document.getElementById('goals-list').innerHTML=state.goals.length===0?'<div class="muted">Henüz hedef eklenmedi.</div>':state.goals.map((g,i)=>`<div class="goal-row"><div class="goal-top"><div><div class="goal-title-t">${g.title}</div><div style="font-size:12px;color:var(--muted);font-weight:500;margin-top:2px">${g.cat}${g.date?' · '+new Date(g.date).toLocaleDateString('tr-TR',{month:'short',day:'numeric'}):''}</div></div><div style="display:flex;gap:6px;align-items:center"><span style="font-size:15px;font-weight:800;color:var(--blue)">${g.progress||0}%</span><button class="btn btn-ghost btn-xs" onclick="updateGoalProgress(${i})">+</button><button class="btn btn-danger btn-xs" onclick="removeGoal(${i})">✕</button></div></div><div class="prog-wrap"><div class="prog-bar blue" style="width:${g.progress||0}%"></div></div></div>`).join('');
+  document.getElementById('todo-list').innerHTML=state.todos.length===0?'<div class="muted">Henüz görev eklenmedi.</div>':state.todos.map((t,i)=>`<div class="todo-row ${t.done?'done':''}"><div class="todo-box" onclick="toggleTodo(${i})">✓</div><div class="todo-body"><div class="todo-text-t">${t.title}</div><div class="todo-meta-t">${t.cat}${t.date?' · '+new Date(t.date).toLocaleDateString('tr-TR',{month:'short',day:'numeric'}):''}</div></div><button class="btn btn-danger btn-xs" onclick="removeTodo(${i})">✕</button></div>`).join('');
+}
+function saveGoal(){state.goals.push({title:document.getElementById('goal-title-input').value,cat:document.getElementById('goal-cat').value,date:document.getElementById('goal-date').value,progress:0});document.getElementById('goal-title-input').value='';save();closeModal('modal-goal');renderHedefler();}
+function removeGoal(i){state.goals.splice(i,1);save();renderHedefler();}
+function updateGoalProgress(i){const p=prompt('İlerleme % (0-100):');if(p!==null){state.goals[i].progress=Math.min(100,Math.max(0,parseInt(p)||0));save();renderHedefler();}}
+function saveTodo(){state.todos.push({title:document.getElementById('todo-title-input').value,cat:document.getElementById('todo-cat').value,date:document.getElementById('todo-date').value,done:false});document.getElementById('todo-title-input').value='';save();closeModal('modal-todo');renderHedefler();}
+function toggleTodo(i){state.todos[i].done=!state.todos[i].done;save();renderHedefler();}
+function removeTodo(i){state.todos.splice(i,1);save();renderHedefler();}
+
+function saveScore(){const today=new Date().toDateString(),mental=parseInt(document.getElementById('mental-input').value);const idx=state.dailyScores.findIndex(s=>s.date===today);if(idx>=0)state.dailyScores[idx]={date:today,mental,note:document.getElementById('day-note').value};else state.dailyScores.push({date:today,mental,note:document.getElementById('day-note').value});save();closeModal('modal-score');renderDashboard();showNotif('📊','Mental puan: '+mental+'/10');}
+
+async function sendChat(){const input=document.getElementById('chat-input');const msg=input.value.trim();if(!msg)return;input.value='';addMsg('user',msg);state.chatHistory.push({role:'user',content:msg});await callAI();}
+function quickPrompt(msg){document.getElementById('chat-input').value=msg;sendChat();showPage('asistan');}
+function addMsg(role,text){const c=document.getElementById('chat-messages');const d=document.createElement('div');if(role==='user'){d.className='user-bubble';d.textContent=text;}else{d.className='ai-bubble';d.innerHTML=`<div class="ai-label">İdeal</div><div class="ai-text">${text}</div>`;}c.appendChild(d);c.scrollTop=c.scrollHeight;}
+async function callAI(){
+  const loading=document.createElement('div');loading.className='ai-bubble';loading.innerHTML='<div class="ai-label">İdeal</div><div class="ai-text" style="color:var(--muted)">Düşünüyorum...</div>';
+  document.getElementById('chat-messages').appendChild(loading);
+  try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'Sen İdeal adlı kişisel gelişim koçusun. Nazik, destekleyici ve motive edici bir arkadaş gibi davranıyorsun. Türkçe yaz. Kısa ve etkili cevaplar ver.',messages:state.chatHistory})});const data=await res.json();const reply=data.content?.map(c=>c.text||'').join('')||'Bir sorun oluştu.';loading.innerHTML=`<div class="ai-label">İdeal</div><div class="ai-text">${reply}</div>`;state.chatHistory.push({role:'assistant',content:reply});save();}
+  catch(e){loading.innerHTML='<div class="ai-label">İdeal</div><div class="ai-text" style="color:var(--muted)">Bağlantı hatası.</div>';}
+  document.getElementById('chat-messages').scrollTop=document.getElementById('chat-messages').scrollHeight;
+}
+
+function showNotif(icon,text){const n=document.createElement('div');n.className='notif';n.innerHTML=`<span style="font-size:16px">${icon}</span><span style="font-size:14px;font-weight:600">${text}</span>`;document.body.appendChild(n);setTimeout(()=>{n.style.opacity='0';n.style.transition='opacity .3s';setTimeout(()=>n.remove(),300);},2500);}
+
+Chart.defaults.font.family='Nunito';
+load();checkNewDay();renderDashboard();
+setTimeout(()=>{const h=new Date().getHours();if(h>=6&&h<9)showNotif('☀️','Günaydın! Harika bir gün seni bekliyor.');else if(h>=12&&h<14)showNotif('🥗','Öğle vakti — diyetini unutma!');},1000);
+</script>
+</body>
+</html>
